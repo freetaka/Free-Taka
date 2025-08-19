@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>তাসাদ ভূঁইয়া টাকা ইনকাম</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: #008080;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header .back-btn {
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .header .profile-btn {
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .coin-balance {
+            font-size: 16px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+        
+        /* Main Content Styles */
+        .content {
+            padding: 15px;
+        }
+
+        /* Screen Display Logic */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #008080;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #e4e6eb;
+            color: #333;
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            color: #666;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .card-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .card-coin {
+            color: #008080;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        /* YouTube Task Card Style */
+        .youtube-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            border: 2px solid #008080;
+        }
+        
+        /* Quiz Styles */
+        .quiz-question { 
+            font-size: 18px; 
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .quiz-options {
+            margin-bottom: 20px;
+        }
+
+        /* Story Styles */
+        .story-content {
+            text-align: justify;
+            line-height: 1.8;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Loading Spinner Styles */
+        #loading-spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #008080;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        #loading-spinner p {
+            color: white;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Withdraw Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 350px;
+        }
+        .modal-header { text-align: center; font-weight: bold; font-size: 18px; margin-bottom: 10px; }
+        .conversion-rate { text-align: center; font-size: 14px; color: #555; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .payment-options { display: flex; justify-content: space-around; margin-bottom: 15px; }
+        .modal-buttons { display: flex; gap: 10px; }
+        
+        /* Spinner Wheel Styles */
+        .spinner-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+        .spinner-pointer {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #ff4136;
+            margin-bottom: -10px;
+            z-index: 2;
+        }
+        .wheel {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #333;
+            transition: transform 5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .segment {
+            width: 50%;
+            height: 50%;
+            position: absolute;
+            transform-origin: 100% 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 0);
+        }
+
+        /* Login Form Styles */
+        .login-form {
+            padding: 20px;
+        }
+        .login-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .login-form button {
+            width: 100%;
+            padding: 12px;
+            background-color: #008080;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Profile Styles */
+        .profile-info {
+            padding: 15px;
+        }
+        .profile-info p {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .profile-info span {
+            font-weight: bold;
+            color: #008080;
+        }
+
+        /* Rules Styles */
+        .rules-container {
+            padding: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .rules-container h3 {
+            color: #008080;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .rules-container ul {
+            padding-left: 20px;
+        }
+        .rules-container li {
+            margin-bottom: 8px;
+        }
+
+        /* Referral Styles */
+        .referral-code {
+            background-color: #008080;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 18px;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .referral-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        .referral-stat {
+            text-align: center;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            flex: 1;
+            margin: 0 5px;
+        }
+        .referral-stat h4 {
+            margin: 0;
+            color: #008080;
+        }
+        .referral-stat p {
+            margin: 5px 0 0;
+            font-weight: bold;
+        }
+    </style>
+    <!-- Google Fonts for Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Loading Spinner Overlay -->
+    <div id="loading-spinner">
+        <div class="loader"></div>
+        <p>লোড হচ্ছে...</p>
+    </div>
+
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="header">
+                <span>লগইন করুন</span>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <div class="login-form">
+                        <input type="text" id="login-username" placeholder="ইউজারনেম">
+                        <input type="password" id="login-password" placeholder="পাসওয়ার্ড">
+                        <button onclick="login()">লগইন করুন</button>
+                        <p style="text-align: center; margin-top: 15px;">অ্যাকাউন্ট নেই? <a href="#" onclick="showScreen('register-screen')">রেজিস্টার করুন</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Screen -->
+        <div id="register-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('login-screen')">← পিছনে</span>
+                <span>রেজিস্টার</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div class="card">
+                    <div class="login-form">
+                        <input type="text" id="reg-username" placeholder="ইউজারনেম">
+                        <input type="password" id="reg-password" placeholder="পাসওয়ার্ড">
+                        <input type="password" id="reg-confirm-password" placeholder="পাসওয়ার্ড নিশ্চিত করুন">
+                        <input type="text" id="reg-phone" placeholder="মোবাইল নাম্বার">
+                        <input type="text" id="reg-referral" placeholder="রেফারেল কোড (যদি থাকে)">
+                        <button onclick="register()">রেজিস্টার করুন</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu Screen -->
+        <div id="main-menu" class="screen">
+            <div class="header">
+                <span class="profile-btn" onclick="showScreen('profile-screen')">প্রোফাইল</span>
+                <span>টাকা ইনকাম</span>
+                <div class="coin-balance">কয়েন: <span id="coin-count">0</span></div>
+            </div>
+            <div class="content">
+                <!-- YouTube Task Card -->
+                <div class="card">
+                    <img src="https://i.ibb.co/6yYJVN8/youtube-logo.png" alt="YouTube Logo" class="youtube-logo">
+                    <div class="card-title">ইউটিউব টাস্ক</div>
+                    <div class="card-coin">+৫০০ কয়েন</div>
+                    <button id="youtube-task-btn" class="btn btn-primary" onclick="startYouTubeTask()">চ্যানেল ভিজিট করুন</button>
+                </div>
+
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title">সাধারণ কুইজ</div>
+                        <div class="card-coin">+২৫ কয়েন</div>
+                        <button class="btn btn-secondary" onclick="showScreen('quiz-screen')">কুইজ খেলুন</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">স্পিন হুইল</div>
+                        <div class="card-coin">+? কয়েন</div>
+                        <button class="btn btn-secondary" onclick="showScreen('spinner-screen')">চাকা ঘোরান</button>
+                    </div>
+                     <div class="card">
+                        <div class="card-title">চিঠির গল্প</div>
+                        <div class="card-coin">+৫০ কয়েন</div>
+                        <button class="btn btn-secondary" onclick="completeTask(50, 'story-screen')">গল্পটি পড়ুন</button>
+                    </div>
+                    <div class="card">
+                         <div class="card-title">অংক সমাধান</div>
+                         <div class="card-coin">+১৫ কয়েন</div>
+                        <button class="btn btn-secondary" onclick="showScreen('math-screen')">অংক দেখুন</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">প্রতিদিনের বোনাস</div>
+                    <div class="card-coin">+১০০ কয়েন</div>
+                    <button id="bonus-btn" class="btn-primary btn" onclick="collectBonus()">বোনাস সংগ্রহ করুন</button>
+                </div>
+                <div class="card">
+                    <div class="card-title">টাকা নিন</div>
+                     <div class="card-coin">আপনার কয়েন উইথড্র করুন</div>
+                    <button class="btn-primary btn" onclick="showWithdrawModal()">উইথড্র করুন</button>
+                </div>
+                <div class="card">
+                    <div class="card-title">রেফারেল সিস্টেম</div>
+                    <button class="btn-secondary btn" onclick="showScreen('referral-screen')">রেফারেল দেখুন</button>
+                </div>
+                <div class="card">
+                    <div class="card-title">নিয়ম কানুন</div>
+                    <button class="btn-secondary btn" onclick="showScreen('rules-screen')">নিয়ম দেখুন</button>
+                </div>
+                <div class="card">
+                    <button class="btn-secondary btn" onclick="logout()">লগ আউট</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Spinner Screen -->
+        <div id="spinner-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>স্পিন হুইল</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div class="spinner-container">
+                    <div class="spinner-pointer"></div>
+                    <div class="wheel" id="wheel"></div>
+                    <button id="spin-btn" class="btn btn-primary" style="margin-top: 20px; width: 150px;" onclick="spinWheel()">স্পিন করুন</button>
+                </div>
+                 <div class="card">
+                     <p>চাকা ঘুরিয়ে আপনার ভাগ্য পরীক্ষা করুন এবং আকর্ষণীয় কয়েন জিতে নিন!</p>
+                 </div>
+            </div>
+        </div>
+
+        <!-- General Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>সাধারণ কুইজ</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div id="quiz-container"></div>
+                <button id="next-quiz-btn" class="btn btn-primary" onclick="loadNextQuiz()" style="display: none;">পরবর্তী প্রশ্ন</button>
+            </div>
+        </div>
+
+        <!-- Story Screen -->
+        <div id="story-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>চিঠি লেখা বাবার কাছে</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div class="story-content">
+                    <p>সন্ধ্যার আলো ধীরে ধীরে মিলিয়ে যাচ্ছে। শহরের ব্যস্ততা থেমে নেই, কিন্তু তুষার মনে এক ধরনের শূন্যতা। সে চুপচাপ বসে আছে বারান্দায়, হাতে একটা পুরোনো চিঠি।</p>
+                    <p>এই চিঠিটা বাবার হাতে লেখা শেষ চিঠি। শব্দগুলো কিছুটা ঝাপসা, অক্ষরের ওপর জল পড়ে যেন কালি গলে গেছে—হয়তো সেদিন বাবার চোখ থেকেও জল পড়েছিল। তুষা গ্রামের মেয়ে। ছোটবেলা কেটেছে মাটির বাড়ি, খড়ের চাল, আর কুয়োর জলে...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Math Problem Screen -->
+        <div id="math-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>অংক সমাধান</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div id="math-container"></div>
+                <button id="next-math-btn" class="btn btn-primary" onclick="loadNextMath()" style="display: none;">পরবর্তী অংক</button>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profile-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>প্রোফাইল</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div class="card">
+                    <div class="profile-info">
+                        <p><span>ইউজারনেম:</span> <span id="profile-username"></span></p>
+                        <p><span>মোবাইল নাম্বার:</span> <span id="profile-phone"></span></p>
+                        <p><span>টোটাল কয়েন:</span> <span id="profile-coins"></span></p>
+                        <p><span>রেফারেল কোড:</span> <span id="profile-referral-code"></span></p>
+                        <p><span>রেজিস্টার তারিখ:</span> <span id="profile-reg-date"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Screen -->
+        <div id="referral-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>রেফারেল সিস্টেম</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div class="card">
+                    <h3 style="text-align: center; color: #008080;">আপনার রেফারেল লিংক</h3>
+                    <div class="referral-code" id="referral-code-display">ABCD1234</div>
+                    <button class="btn btn-primary" onclick="copyReferralLink()">লিংক কপি করুন</button>
+                    
+                    <div class="referral-stats">
+                        <div class="referral-stat">
+                            <h4>টোটাল রেফারেল</h4>
+                            <p id="total-referrals">0</p>
+                        </div>
+                        <div class="referral-stat">
+                            <h4>কমিশন</h4>
+                            <p id="referral-earnings">0 কয়েন</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style="text-align: center; color: #008080;">রেফারেল নিয়ম</h3>
+                    <ul>
+                        <li>প্রতিটি রেফারেলের জন্য ১০০ কয়েন পাবেন</li>
+                        <li>আপনার রেফারেল যখন টাস্ক কমপ্লিট করবে, তখন আপনি বোনাস পাবেন</li>
+                        <li>রেফারেল লিংক শেয়ার করে আরও বেশি আয় করুন</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rules Screen -->
+        <div id="rules-screen" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="showScreen('main-menu')">← পিছনে</span>
+                <span>নিয়ম কানুন</span>
+                <span></span> <!-- Empty span for alignment -->
+            </div>
+            <div class="content">
+                <div class="card">
+                    <div class="rules-container">
+                        <h3>ইউটিউব টাস্ক নিয়ম</h3>
+                        <ul>
+                            <li>প্রতিদিন শুধুমাত্র ১ বার ইউটিউব টাস্ক করতে পারবেন</li>
+                            <li>ভিডিওতে কমপক্ষে ৩০ সেকেন্ড থাকতে হবে</li>
+                            <li>ভিডিও লাইক দিলে অতিরিক্ত ১০০ কয়েন পাবেন</li>
+                            <li>ভিডিওতে কমেন্ট করলে অতিরিক্ত ৫০ কয়েন পাবেন</li>
+                            <li>টাস্ক ঠিকমত না করলে কয়েন দেওয়া হবে না</li>
+                        </ul>
+
+                        <h3>উইথড্র নিয়ম</h3>
+                        <ul>
+                            <li>ন্যূনতম ১০০০ কয়েন উত্তোলন করতে হবে</li>
+                            <li>উইথড্র প্রসেসিং সময় ২৪-৪৮ ঘন্টা</li>
+                            <li>ভুল তথ্য দিলে পেমেন্ট দেওয়া হবে না</li>
+                            <li>প্রতিদিন সর্বোচ্চ ১ বার উত্তোলন করতে পারবেন</li>
+                        </ul>
+
+                        <h3>সাধারণ নিয়ম</h3>
+                        <ul>
+                            <li>কোনো ধরনের ফ্রড বা প্রতারণা করলে অ্যাকাউন্ট বন্ধ করা হবে</li>
+                            <li>একাধিক অ্যাকাউন্ট তৈরি করা যাবে না</li>
+                            <li>বোনাস শুধুমাত্র ১ বার সংগ্রহ করা যাবে</li>
+                            <li>অ্যাডমিন যে কোনো সময় নিয়ম পরিবর্তন করতে পারবেন</li>
+                        </ul>
+
+                        <h3>কন্টাক্ট</h3>
+                        <p>কোনো সমস্যা হলে আমাদের সাথে যোগাযোগ করুন:</p>
+                        <p>ইমেইল: support@example.com</p>
+                        <p>ফেসবুক পেজ: fb.com/example</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdraw-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">আপনার বর্তমান কয়েন: <span id="modal-coin-balance">0</span></div>
+            <div class="conversion-rate"><b>(১০০০ কয়েন = ১০ টাকা)</b></div>
+            <div class="payment-options">
+                <label><input type="radio" name="payment" value="bkash" checked> বিকাশ</label>
+                <label><input type="radio" name="payment" value="nagad"> নগদ</label>
+                <label><input type="radio" name="payment" value="recharge"> রিচার্জ</label>
+            </div>
+            <div class="form-group">
+                <input type="text" id="number" placeholder="আপনার একাউন্ট নাম্বার...">
+            </div>
+            <div class="form-group">
+                <input type="number" id="coin" placeholder="কয়েনের পরিমাণ...">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="hideWithdrawModal()">বাতিল</button>
+                <button class="btn btn-primary" onclick="submitWithdraw()">সেন্ড করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User Data
+        let currentUser = null;
+        let userCoins = 0;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let loggedInUser = null;
+
+        // Quiz Data
+        const quizzes = [
+            {
+                question: "বাংলাদেশের রাজধানীর নাম কী?",
+                options: ["ঢাকা", "চট্টগ্রাম"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় ফল কোনটি?",
+                options: ["কাঁঠাল", "আম"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় পাখির নাম কী?",
+                options: ["দোয়েল", "ময়না"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় ফুল কোনটি?",
+                options: ["শাপলা", "গোলাপ"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের মুক্তিযুদ্ধ কত সালে হয়েছিল?",
+                options: ["১৯৭১", "১৯৬৫"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের প্রথম প্রধানমন্ত্রী কে ছিলেন?",
+                options: ["তাজউদ্দীন আহমেদ", "শেখ মুজিবুর রহমান"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের দীর্ঘতম নদীর নাম কী?",
+                options: ["পদ্মা", "মেঘনা"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় কবি কে?",
+                options: ["কাজী নজরুল ইসলাম", "রবীন্দ্রনাথ ঠাকুর"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের সর্বোচ্চ পর্বতশৃঙ্গের নাম কী?",
+                options: ["কেওক্রাডং", "সাকা হাফং"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় ক্রিকেট দলের অধিনায়ক কে?",
+                options: ["শাকিব আল হাসান", "মাশরাফি বিন মর্তুজা"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় সংসদের আসন কতটি?",
+                options: ["৩৫০", "৩০০"],
+                correctAnswer: 1,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের স্বাধীনতা দিবস কত তারিখে?",
+                options: ["২৬ মার্চ", "১৬ ডিসেম্বর"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় পতাকার রং কী কী?",
+                options: ["লাল ও সবুজ", "সবুজ ও সাদা"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের বৃহত্তম জেলা কোনটি?",
+                options: ["রাঙ্গামাটি", "খাগড়াছড়ি"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় মাছ কোনটি?",
+                options: ["ইলিশ", "রুই"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় গাছ কোনটি?",
+                options: ["আমগাছ", "খেজুর গাছ"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় খেলা কোনটি?",
+                options: ["কাবাডি", "ক্রিকেট"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের প্রথম রাষ্ট্রপতি কে ছিলেন?",
+                options: ["শেখ মুজিবুর রহমান", "জিয়াউর রহমান"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় স্মৃতিসৌধ কোথায় অবস্থিত?",
+                options: ["সাভার", "মিরপুর"],
+                correctAnswer: 0,
+                coins: 25
+            },
+            {
+                question: "বাংলাদেশের জাতীয় সঙ্গীতের রচয়িতা কে?",
+                options: ["রবীন্দ্রনাথ ঠাকুর", "কাজী নজরুল ইসলাম"],
+                correctAnswer: 0,
+                coins: 25
+            }
+        ];
+
+        // Math Problems Data
+        const mathProblems = [
+            {
+                question: "25 + 35 = ?",
+                options: ["60", "55"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "50 - 25 = ?",
+                options: ["25", "30"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "10 × 5 = ?",
+                options: ["50", "15"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "100 ÷ 10 = ?",
+                options: ["10", "5"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "12 × 4 = ?",
+                options: ["48", "36"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "75 - 25 = ?",
+                options: ["50", "60"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "15 + 25 = ?",
+                options: ["40", "35"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "8 × 7 = ?",
+                options: ["56", "64"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "90 ÷ 9 = ?",
+                options: ["10", "9"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "45 + 55 = ?",
+                options: ["100", "90"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "30 - 15 = ?",
+                options: ["15", "20"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "7 × 8 = ?",
+                options: ["56", "49"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "64 ÷ 8 = ?",
+                options: ["8", "7"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "22 + 33 = ?",
+                options: ["55", "45"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "100 - 75 = ?",
+                options: ["25", "35"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "9 × 6 = ?",
+                options: ["54", "63"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "81 ÷ 9 = ?",
+                options: ["9", "8"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "17 + 18 = ?",
+                options: ["35", "25"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "50 - 35 = ?",
+                options: ["15", "25"],
+                correctAnswer: 0,
+                coins: 15
+            },
+            {
+                question: "11 × 5 = ?",
+                options: ["55", "50"],
+                correctAnswer: 0,
+                coins: 15
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let currentMathIndex = 0;
+
+        // --- Core Functions ---
+        function showSpinner(message = 'লোড হচ্ছে...') {
+            document.getElementById('loading-spinner').style.display = 'flex';
+            document.querySelector('#loading-spinner p').textContent = message;
+        }
+
+        function hideSpinner() {
+            document.getElementById('loading-spinner').style.display = 'none';
+        }
+
+        function updateUserCoinDisplay() {
+            document.getElementById('coin-count').textContent = userCoins;
+            document.getElementById('modal-coin-balance').textContent = userCoins;
+            if (loggedInUser) {
+                document.getElementById('profile-coins').textContent = userCoins;
+            }
+        }
+
+        function showScreen(screenId) {
+            showSpinner();
+            setTimeout(() => {
+                document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+                
+                // Update profile if needed
+                if (screenId === 'profile-screen' && loggedInUser) {
+                    updateProfileInfo();
+                }
+                
+                // Update referral if needed
+                if (screenId === 'referral-screen' && loggedInUser) {
+                    updateReferralInfo();
+                }
+                
+                // Load quizzes if needed
+                if (screenId === 'quiz-screen') {
+                    currentQuizIndex = 0;
+                    loadQuiz(currentQuizIndex);
+                }
+                
+                // Load math problems if needed
+                if (screenId === 'math-screen') {
+                    currentMathIndex = 0;
+                    loadMathProblem(currentMathIndex);
+                }
+                
+                hideSpinner();
+            }, 500);
+        }
+        
+        function completeTask(coinsToAdd, screenToShow = null) {
+            showSpinner('কয়েন যোগ হচ্ছে...');
+            setTimeout(() => {
+                userCoins += coinsToAdd;
+                if (loggedInUser) {
+                    loggedInUser.coins = userCoins;
+                    saveUserData();
+                }
+                updateUserCoinDisplay();
+                hideSpinner();
+                alert(`${coinsToAdd} কয়েন সফলভাবে যোগ করা হয়েছে!`);
+                if (screenToShow) {
+                    showScreen(screenToShow);
+                }
+            }, 1500);
+        }
+        
+        function collectBonus() {
+            const bonusButton = document.getElementById('bonus-btn');
+            const lastBonusDate = localStorage.getItem(`lastBonusDate_${loggedInUser.username}`);
+            const today = new Date().toISOString().split('T')[0];
+
+            if (lastBonusDate === today) {
+                alert('আপনি আজকের বোনাস ইতোমধ্যে সংগ্রহ করেছেন।');
+                return;
+            }
+
+            completeTask(100);
+            localStorage.setItem(`lastBonusDate_${loggedInUser.username}`, today);
+            bonusButton.textContent = 'আজকের বোনাস নেওয়া হয়েছে';
+            bonusButton.disabled = true;
+        }
+
+        function checkBonusStatus() {
+            if (!loggedInUser) return;
+            
+            const lastBonusDate = localStorage.getItem(`lastBonusDate_${loggedInUser.username}`);
+            const today = new Date().toISOString().split('T')[0];
+            if (lastBonusDate === today) {
+                const bonusButton = document.getElementById('bonus-btn');
+                bonusButton.textContent = 'আজকের বোনাস নেওয়া হয়েছে';
+                bonusButton.disabled = true;
+            }
+        }
+        
+        // YouTube Task Logic
+        const YOUTUBE_URL = "https://www.youtube.com/@all-short123-n";
+        const YOUTUBE_WAIT_TIME = 30; // 30 seconds
+
+        function checkYouTubeTaskStatus() {
+            if (!loggedInUser) return;
+            
+            const lastTaskDate = localStorage.getItem(`youtubeTaskDate_${loggedInUser.username}`);
+            const today = new Date().toISOString().split('T')[0];
+            const taskButton = document.getElementById('youtube-task-btn');
+
+            if (lastTaskDate === today) {
+                taskButton.textContent = 'আজকের টাস্ক সম্পন্ন';
+                taskButton.disabled = true;
+            }
+        }
+
+        function startYouTubeTask() {
+            const taskButton = document.getElementById('youtube-task-btn');
+            taskButton.disabled = true;
+
+            // Open the channel in a new tab
+            window.open(YOUTUBE_URL, '_blank');
+
+            // Start a countdown on the button
+            let countdown = YOUTUBE_WAIT_TIME;
+            taskButton.textContent = `অনুগ্রহ করে ${countdown} সেকেন্ড অপেক্ষা করুন...`;
+
+            const interval = setInterval(() => {
+                countdown--;
+                taskButton.textContent = `অনুগ্রহ করে ${countdown} সেকেন্ড অপেক্ষা করুন...`;
+                if (countdown <= 0) {
+                    clearInterval(interval);
+                    taskButton.textContent = 'কয়েন সংগ্রহ করুন';
+                    taskButton.disabled = false;
+                    taskButton.onclick = claimYouTubeReward;
+                }
+            }, 1000);
+        }
+        
+        function claimYouTubeReward() {
+            const taskButton = document.getElementById('youtube-task-btn');
+            const today = new Date().toISOString().split('T')[0];
+
+            userCoins += 500;
+            if (loggedInUser) {
+                loggedInUser.coins = userCoins;
+                saveUserData();
+            }
+            updateUserCoinDisplay();
+            alert('অভিনন্দন! আপনি ৫০০ কয়েন পেয়েছেন।');
+            
+            // Disable button for the rest of the day
+            localStorage.setItem(`youtubeTaskDate_${loggedInUser.username}`, today);
+            taskButton.textContent = 'আজকের টাস্ক সম্পন্ন';
+            taskButton.disabled = true;
+            taskButton.onclick = null;
+        }
+
+        // Quiz Functions
+        function loadQuiz(index) {
+            if (index >= quizzes.length) {
+                document.getElementById('quiz-container').innerHTML = `
+                    <div class="card">
+                        <p>কুইজ সম্পন্ন হয়েছে! আপনি ${quizzes.length * 25} কয়েন পেয়েছেন।</p>
+                        <button class="btn btn-primary" onclick="showScreen('main-menu')">মেনুতে ফিরে যান</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const quiz = quizzes[index];
+            let optionsHtml = '';
+            
+            quiz.options.forEach((option, i) => {
+                optionsHtml += `
+                    <button class="btn" onclick="checkQuizAnswer(${i}, ${quiz.correctAnswer}, ${quiz.coins}, ${index})">
+                        ${option}
+                    </button>
+                `;
+            });
+
+            document.getElementById('quiz-container').innerHTML = `
+                <div class="quiz-question">${quiz.question}</div>
+                <div class="quiz-options">${optionsHtml}</div>
+                <div class="progress">প্রশ্ন ${index + 1} / ${quizzes.length}</div>
+            `;
+        }
+
+        function checkQuizAnswer(selectedIndex, correctIndex, coins, quizIndex) {
+            const options = document.querySelectorAll('.quiz-options .btn');
+            options.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                options[selectedIndex].style.backgroundColor = '#28a745';
+                options[selectedIndex].style.color = 'white';
+                
+                showSpinner('সঠিক উত্তর! কয়েন যোগ হচ্ছে...');
+                setTimeout(() => {
+                    userCoins += coins;
+                    if (loggedInUser) {
+                        loggedInUser.coins = userCoins;
+                        saveUserData();
+                    }
+                    updateUserCoinDisplay();
+                    hideSpinner();
+                    
+                    currentQuizIndex++;
+                    if (currentQuizIndex < quizzes.length) {
+                        document.getElementById('next-quiz-btn').style.display = 'block';
+                    } else {
+                        loadQuiz(currentQuizIndex);
+                    }
+                }, 1500);
+            } else {
+                options[selectedIndex].style.backgroundColor = '#dc3545';
+                options[selectedIndex].style.color = 'white';
+                options[correctIndex].style.backgroundColor = '#28a745';
+                options[correctIndex].style.color = 'white';
+                
+                alert('ভুল উত্তর! সঠিক উত্তরটি হাইলাইট করা হয়েছে।');
+                currentQuizIndex++;
+                if (currentQuizIndex < quizzes.length) {
+                    document.getElementById('next-quiz-btn').style.display = 'block';
+                } else {
+                    loadQuiz(currentQuizIndex);
+                }
+            }
+        }
+
+        function loadNextQuiz() {
+            document.getElementById('next-quiz-btn').style.display = 'none';
+            loadQuiz(currentQuizIndex);
+        }
+
+        // Math Functions
+        function loadMathProblem(index) {
+            if (index >= mathProblems.length) {
+                document.getElementById('math-container').innerHTML = `
+                    <div class="card">
+                        <p>অংক সমাধান সম্পন্ন হয়েছে! আপনি ${mathProblems.length * 15} কয়েন পেয়েছেন।</p>
+                        <button class="btn btn-primary" onclick="showScreen('main-menu')">মেনুতে ফিরে যান</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const math = mathProblems[index];
+            let optionsHtml = '';
+            
+            math.options.forEach((option, i) => {
+                optionsHtml += `
+                    <button class="btn" onclick="checkMathAnswer(${i}, ${math.correctAnswer}, ${math.coins}, ${index})">
+                        ${option}
+                    </button>
+                `;
+            });
+
+            document.getElementById('math-container').innerHTML = `
+                <div class="quiz-question" style="font-size: 36px; text-align: center; margin: 40px 0;">${math.question}</div>
+                <div class="quiz-options grid-container">${optionsHtml}</div>
+                <div class="progress">অংক ${index + 1} / ${mathProblems.length}</div>
+            `;
+        }
+
+        function checkMathAnswer(selectedIndex, correctIndex, coins, mathIndex) {
+            const options = document.querySelectorAll('.quiz-options .btn');
+            options.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                options[selectedIndex].style.backgroundColor = '#28a745';
+                options[selectedIndex].style.color = 'white';
+                
+                showSpinner('সঠিক উত্তর! কয়েন যোগ হচ্ছে...');
+                setTimeout(() => {
+                    userCoins += coins;
+                    if (loggedInUser) {
+                        loggedInUser.coins = userCoins;
+                        saveUserData();
+                    }
+                    updateUserCoinDisplay();
+                    hideSpinner();
+                    
+                    currentMathIndex++;
+                    if (currentMathIndex < mathProblems.length) {
+                        document.getElementById('next-math-btn').style.display = 'block';
+                    } else {
+                        loadMathProblem(currentMathIndex);
+                    }
+                }, 1500);
+            } else {
+                options[selectedIndex].style.backgroundColor = '#dc3545';
+                options[selectedIndex].style.color = 'white';
+                options[correctIndex].style.backgroundColor = '#28a745';
+                options[correctIndex].style.color = 'white';
+                
+                alert('ভুল উত্তর! সঠিক উত্তরটি হাইলাইট করা হয়েছে।');
+                currentMathIndex++;
+                if (currentMathIndex < mathProblems.length) {
+                    document.getElementById('next-math-btn').style.display = 'block';
+                } else {
+                    loadMathProblem(currentMathIndex);
+                }
+            }
+        }
+
+        function loadNextMath() {
+            document.getElementById('next-math-btn').style.display = 'none';
+            loadMathProblem(currentMathIndex);
+        }
+
+        // Spinner Wheel Logic
+        const prizes = [10, 25, 5, 50, 0, 15, 100, 20]; // 8 segments
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        let isSpinning = false;
+        
+        function createWheel() {
+            const segmentAngle = 360 / prizes.length;
+            const colors = ['#008080', '#2E8B57', '#4682B4', '#800080', '#D2691E', '#FF4500', '#DC143C', '#6A5ACD'];
+            
+            prizes.forEach((prize, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'segment';
+                segment.style.transform = `rotate(${segmentAngle * index}deg)`;
+                segment.style.backgroundColor = colors[index % colors.length];
+                
+                const prizeSpan = document.createElement('span');
+                prizeSpan.textContent = prize;
+                prizeSpan.style.transform = `rotate(${segmentAngle / 2}deg) translateY(-20px)`;
+                
+                segment.appendChild(prizeSpan);
+                wheel.appendChild(segment);
+            });
+        }
+        
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.textContent = 'ঘুরছে...';
+
+            const randomExtraRotation = Math.floor(Math.random() * 360);
+            const totalRotation = 360 * 5 + randomExtraRotation;
+
+            wheel.style.transition = 'transform 5s cubic-bezier(0.25, 0.1, 0.25, 1)';
+            wheel.style.transform = `rotate(${totalRotation}deg)`;
+            
+            setTimeout(() => {
+                const actualAngle = totalRotation % 360;
+                const segmentAngle = 360 / prizes.length;
+                const winningIndex = Math.floor((360 - actualAngle + segmentAngle / 2) % 360 / segmentAngle);
+                const wonCoins = prizes[winningIndex];
+
+                if (wonCoins > 0) {
+                    alert(`অভিনন্দন! আপনি ${wonCoins} কয়েন জিতেছেন।`);
+                    userCoins += wonCoins;
+                    if (loggedInUser) {
+                        loggedInUser.coins = userCoins;
+                        saveUserData();
+                    }
+                    updateUserCoinDisplay();
+                } else {
+                     alert(`দুঃখিত! এবার কোনো কয়েন পাননি।`);
+                }
+                
+                isSpinning = false;
+                spinBtn.disabled = false;
+                spinBtn.textContent = 'আবার স্পিন করুন';
+                wheel.style.transition = 'none';
+                wheel.style.transform = `rotate(${actualAngle}deg)`;
+                
+            }, 5000);
+        }
+
+        // Withdraw Modal Logic
+        function showWithdrawModal() {
+            document.getElementById('withdraw-modal').style.display = 'flex';
+            updateUserCoinDisplay();
+        }
+
+        function hideWithdrawModal() {
+            document.getElementById('withdraw-modal').style.display = 'none';
+        }
+
+        function submitWithdraw() {
+            const requestedCoins = parseInt(document.getElementById('coin').value);
+            const number = document.getElementById('number').value;
+
+            if (!number || !requestedCoins) {
+                alert('অনুগ্রহ করে নাম্বার এবং কয়েনের পরিমাণ সঠিকভাবে দিন।');
+                return;
+            }
+            if (requestedCoins > userCoins) {
+                alert('আপনার অ্যাকাউন্টে পর্যাপ্ত পরিমাণ কয়েন নেই!');
+                return;
+            }
+            if (requestedCoins < 1000) {
+                alert('কমপক্ষে ১০০০ কয়েন উইথড্র করতে হবে।');
+                return;
+            }
+
+            showSpinner('আপনার অনুরোধ প্রক্রিয়া করা হচ্ছে...');
+            setTimeout(() => {
+                userCoins -= requestedCoins;
+                if (loggedInUser) {
+                    loggedInUser.coins = userCoins;
+                    saveUserData();
+                }
+                updateUserCoinDisplay();
+                hideSpinner();
+                alert(`আপনার ${requestedCoins} কয়েন উইথড্র করার অনুরোধ সফল হয়েছে।`);
+                hideWithdrawModal();
+            }, 2000);
+        }
+
+        // User Management Functions
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                alert('অনুগ্রহ করে ইউজারনেম এবং পাসওয়ার্ড দিন');
+                return;
+            }
+
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                loggedInUser = user;
+                userCoins = user.coins || 0;
+                showSpinner('লগইন হচ্ছে...');
+                setTimeout(() => {
+                    showScreen('main-menu');
+                    checkBonusStatus();
+                    checkYouTubeTaskStatus();
+                    hideSpinner();
+                }, 1000);
+            } else {
+                alert('ভুল ইউজারনেম বা পাসওয়ার্ড');
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            const phone = document.getElementById('reg-phone').value;
+            const referralCode = document.getElementById('reg-referral').value;
+
+            if (!username || !password || !confirmPassword || !phone) {
+                alert('অনুগ্রহ করে সব তথ্য পূরণ করুন');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('পাসওয়ার্ড মিলছে না');
+                return;
+            }
+
+            if (users.some(u => u.username === username)) {
+                alert('এই ইউজারনেমটি ইতিমধ্যে নেওয়া হয়েছে');
+                return;
+            }
+
+            // Generate referral code
+            const newReferralCode = generateReferralCode();
+
+            const newUser = {
+                username,
+                password,
+                phone,
+                coins: 0,
+                referralCode: newReferralCode,
+                referredBy: referralCode || null,
+                registrationDate: new Date().toISOString().split('T')[0]
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // If referred by someone, give bonus
+            if (referralCode) {
+                const referrer = users.find(u => u.referralCode === referralCode);
+                if (referrer) {
+                    referrer.coins += 100;
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+            }
+
+            alert('রেজিস্ট্রেশন সফল! এখন লগইন করুন');
+            showScreen('login-screen');
+        }
+
+        function generateReferralCode() {
+            return Math.random().toString(36).substring(2, 10).toUpperCase();
+        }
+
+        function saveUserData() {
+            const index = users.findIndex(u => u.username === loggedInUser.username);
+            if (index !== -1) {
+                users[index] = loggedInUser;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+        }
+
+        function updateProfileInfo() {
+            if (!loggedInUser) return;
+            
+            document.getElementById('profile-username').textContent = loggedInUser.username;
+            document.getElementById('profile-phone').textContent = loggedInUser.phone;
+            document.getElementById('profile-coins').textContent = loggedInUser.coins || 0;
+            document.getElementById('profile-referral-code').textContent = loggedInUser.referralCode;
+            document.getElementById('profile-reg-date').textContent = loggedInUser.registrationDate;
+        }
+
+        function updateReferralInfo() {
+            if (!loggedInUser) return;
+            
+            document.getElementById('referral-code-display').textContent = loggedInUser.referralCode;
+            
+            // Count referrals
+            const totalReferrals = users.filter(u => u.referredBy === loggedInUser.referralCode).length;
+            document.getElementById('total-referrals').textContent = totalReferrals;
+            
+            // Calculate earnings (100 coins per referral)
+            document.getElementById('referral-earnings').textContent = (totalReferrals * 100) + ' কয়েন';
+        }
+
+        function copyReferralLink() {
+            if (!loggedInUser) return;
+            
+            const referralLink = `https://example.com/register?ref=${loggedInUser.referralCode}`;
+            navigator.clipboard.writeText(referralLink);
+            alert('রেফারেল লিংক কপি করা হয়েছে: ' + referralLink);
+        }
+
+        function logout() {
+            loggedInUser = null;
+            userCoins = 0;
+            showScreen('login-screen');
+        }
+
+        // Initialize display and features on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            createWheel();
+            
+            // Check if user is already logged in
+            const lastLoggedInUser = localStorage.getItem('lastLoggedInUser');
+            if (lastLoggedInUser) {
+                loggedInUser = JSON.parse(lastLoggedInUser);
+                userCoins = loggedInUser.coins || 0;
+                showScreen('main-menu');
+                checkBonusStatus();
+                checkYouTubeTaskStatus();
+            }
+        });
+    </script>
+</body>
+</html>
